@@ -198,3 +198,7 @@ So a shared change isn't "live everywhere" until every consuming site is re-pinn
   ```astro
   const favicon = `${import.meta.env.BASE_URL}/favicon.svg`.replace(/\/{2,}/g, "/");
   ```
+
+### Personal experiment breadcrumb
+
+Standalone experiment sites can use `<Topbar pkg="wicked-bits" parent="agile" repo="…" />` to render Wicked Agile / wicked-bits. The default `parent="labs"` keeps every existing product breadcrumb unchanged. This option changes only the breadcrumb; the full shared navigation and footer remain unchanged.
