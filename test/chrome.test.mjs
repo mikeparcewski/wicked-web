@@ -556,9 +556,19 @@ test('the footer\'s "wicked good." brand is bigger than a title: --text-brand, 4
 
 test('the personal footer directory has a purpose and destination for every Labs project', async () => {
   const { FOOTER_PROJECTS } = await import('../src/data/family.js');
-  assert.deepEqual(FOOTER_PROJECTS.map(p => p.name), ['wicked-studio', 'wicked-crew', 'wicked-garden', 'wicked-estate', 'wicked-core', 'wicked-bus', 'wicked-interactive', 'wicked-installer']);
+  assert.deepEqual(FOOTER_PROJECTS.map(p => p.name), ['wicked-studio', 'wicked-crew', 'wicked-garden', 'wicked-estate']);
   for (const p of FOOTER_PROJECTS) {
-    assert.ok(p.purpose.length > 10 && p.purpose.length <= 55, p.name + ': a brief purpose');
+    assert.ok(['Experience', 'Control', 'Capability', 'Foundation'].includes(p.purpose), p.name + ': its existing role label');
     assert.ok(p.href.startsWith('https://'), p.name + ': a destination');
   }
+});
+
+test('cross-site navigation opens other sites and keeps the current site in place', async () => {
+  const { openCrossSiteLinks } = await import('../src/server/cross-site-links.js');
+  const html = '<a href="https://wickedlabs.ai/#/crew">crew</a><a href="https://wickedagile.com/#about" target="_blank">About</a><a href="/connections/">Map</a><a href="#top">Top</a>';
+  const result = openCrossSiteLinks(html, 'https://wickedagile.com');
+  assert.match(result, /href="https:\/\/wickedlabs.ai\/#\/crew" target="_blank" rel="noopener noreferrer"/);
+  assert.match(result, /href="https:\/\/wickedagile.com\/#about">About/);
+  assert.ok(result.includes('<a href="/connections/">Map</a><a href="#top">Top</a>'));
+  assert.equal(openCrossSiteLinks(result, 'https://wickedagile.com'), result);
 });

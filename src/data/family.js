@@ -187,15 +187,7 @@ export const BITS = 'https://bits.wickedagile.com/';
 export const LATEST_BIT = { title: 'The Work: the one-shift factory', line: 'Job in. Crew out. A playable scrolling factory.', href: `${BITS}the-work-factory/` };
 
 
-/** Compact directory for Mike's personal sites. Keep these purposes short enough to scan in a footer.
- * Existing product pages continue to use PLANES; this directory is an explicit Footer opt-in. */
-export const FOOTER_PROJECTS = [
-  ['wicked-studio', 'Direct a team of coding agents.', href('wicked-studio', true), 'experience'],
-  ['wicked-crew', 'Orchestrate jobs, checks, and evidence.', href('wicked-crew', true), 'control'],
-  ['wicked-garden', 'Skills, tools, and playbooks for agents.', href('wicked-garden', true), 'capability'],
-  ['wicked-estate', 'Code graph, memory, and knowledge.', href('wicked-estate', true), 'foundation'],
-  ['wicked-core', 'The agent execution engine.', `${GH}/wicked-core`, 'control'],
-  ['wicked-bus', 'Durable events and coordination.', `${GH}/wicked-bus`, 'foundation'],
-  ['wicked-interactive', 'Documents, decks, and recordings.', `${GH}/wicked-interactive`, 'experience'],
-  ['wicked-installer', 'Set up the Wicked tools.', `${GH}/wicked-installer`, 'capability'],
-].map(([name, purpose, href, plane]) => ({ name, purpose, href, plane }));
+/** The four public Labs surfaces, with their existing role labels, for the personal-site footer. */
+export const FOOTER_PROJECTS = PLANES.flatMap(p => p.products.filter(s => s.hasSite).map(s => ({
+  name: s.name, short: s.short, purpose: p.name, href: href(s.name, true), plane: p.key,
+})));

@@ -15,12 +15,13 @@ import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
     </div>
     <div class="footer-group footer-labs">
       <a class="footer-group-title" href={LAB}>Wicked Labs <span aria-hidden="true">↗</span></a>
-      <p>Patterns and controls for putting agents to work.</p>
+      <p>Agent execution, with controls.</p>
       <ul class="footer-projects">
         {FOOTER_PROJECTS.map(p => <li style={`--project-color:var(--plane-${p.plane})`}>
-          <a href={p.href}><span class="footer-project-name">{p.name} <span aria-hidden="true">↗</span></span><span class="footer-project-purpose">{p.purpose}</span></a>
+          <a href={p.href}><span class="footer-project-purpose">{p.purpose}</span><span class="footer-project-name">{p.short} <span aria-hidden="true">↗</span></span></a>
         </li>)}
       </ul>
+      <a class="footer-all-projects" href={`${LAB}#components`}>All projects ↗</a>
     </div>
     <div class="footer-group footer-bits">
       <a class="footer-group-title" href={BITS}>Wicked Bits <span aria-hidden="true">↗</span></a>
@@ -37,7 +38,7 @@ import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
 </div>
 <style is:global>
 .footer-directory{min-width:0}
-.footer-destinations{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr) minmax(0,.8fr);gap:28px}
+.footer-destinations{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:48px}
 .footer-group{min-width:0;--group-color:var(--accent-wicked-line)}
 .footer-labs{--group-color:var(--plane-foundation)}.footer-bits{--group-color:var(--plane-control)}
 .footer .footer-group-title{display:inline-flex;align-items:baseline;gap:8px;font-size:var(--text-lead);font-weight:var(--weight-strong);line-height:1.4;color:var(--group-color);text-decoration:none}
@@ -45,17 +46,16 @@ import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
 .footer-group>p{margin:12px 0 0;font-size:var(--text-body);line-height:1.6;color:var(--muted)}
 .footer-home-links,.footer-projects{list-style:none;margin:24px 0 0;padding:0}
 .footer-home-links{display:grid;gap:12px}
-.footer .footer-home-links a,.footer .footer-bits-link{color:var(--ink);font-size:var(--text-body);text-decoration:none;line-height:1.5}
-.footer-bits-link{display:inline-block;margin-top:24px}
-.footer-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
-.footer-projects a{display:block;text-decoration:none;font-size:var(--text-body);line-height:1.5}
+.footer .footer-home-links a,.footer .footer-bits-link,.footer .footer-all-projects{color:var(--ink);font-size:var(--text-body);text-decoration:none;line-height:1.5}
+.footer-bits-link,.footer-all-projects{display:inline-block;margin-top:24px}
+.footer-projects{display:flex;flex-direction:column;gap:14px}
+.footer-projects a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:baseline;text-decoration:none;font-size:var(--text-body);line-height:1.5}
 .footer-project-name{display:block;color:var(--ink);font-weight:var(--weight-strong)}
 .footer-project-name>span{color:var(--project-color);font-size:var(--text-caption)}
-.footer-project-purpose{display:block;color:var(--muted);margin-top:5px;font-size:var(--text-caption);line-height:1.5}
+.footer-project-purpose{display:block;color:var(--project-color);font-size:var(--text-caption);line-height:1.5}
 .footer .footer-projects a:hover .footer-project-name{color:var(--project-color)}
-.footer .footer-home-links a:hover,.footer .footer-bits-link:hover,.footer .footer-group-title:hover{text-decoration:underline;text-underline-offset:4px}
+.footer .footer-home-links a:hover,.footer .footer-bits-link:hover,.footer .footer-all-projects:hover,.footer .footer-group-title:hover{text-decoration:underline;text-underline-offset:4px}
 .footer-directory .footer-promo{margin-top:36px;min-width:0;border-left:2px solid var(--plane-control);contain:none}
 @media(max-width:1100px){.footer-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-labs{grid-row:2;grid-column:1/-1}.footer-bits{grid-column:2;grid-row:1}}
-@media(max-width:760px){.footer-destinations{grid-template-columns:minmax(0,1fr);gap:36px}.footer-labs,.footer-bits{grid-column:auto;grid-row:auto}.footer-projects{gap:22px 24px}.footer-home-links{display:flex;flex-wrap:wrap;gap:12px 24px}.footer-directory .footer-promo{margin-top:32px}}
-@media(max-width:359px){.footer-projects{grid-template-columns:minmax(0,1fr)}.footer-projects a{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px}.footer-project-purpose{margin-top:0}}
+@media(max-width:760px){.footer-destinations{grid-template-columns:minmax(0,1fr);gap:36px}.footer-labs,.footer-bits{grid-column:auto;grid-row:auto}.footer-projects{max-width:280px}.footer-home-links{display:flex;flex-wrap:wrap;gap:12px 24px}.footer-directory .footer-promo{margin-top:32px}}
 </style>
