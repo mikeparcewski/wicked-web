@@ -311,7 +311,9 @@ test('product sites: with neither new prop, the Topbar renders bc5ca29\'s markup
   const defaultFooter = foot.replace(' data-overview={overview || undefined}', '')
     .replace('      {overview ? <FooterDirectory /> : (\n', '')
     .replace('      )}\n', '')
-    .replace("{overview ? 'Ideas, words, and working experiments.' : TAGLINE}", '{TAGLINE}');
+    .replace("{overview ? 'Ideas, words, and working experiments.' : TAGLINE}", '{TAGLINE}')
+    .replace("{overview ? 'Better ways to think.' : 'The plan is a hypothesis.'}", 'The plan is a hypothesis.')
+    .replace("{overview ? 'Better ways to work.' : 'The work is the evidence.'}", 'The work is the evidence.');
   assert.ok(defaultFooter.includes(`<!-- FOOTER -->\n${fixture('bc5ca29-footer.astro.txt')}\n`));
   assert.match(foot, /overview = false/);
   // and no two-site rule reaches the product markup: every rule after the product CSS is scoped to the two sites' classes
