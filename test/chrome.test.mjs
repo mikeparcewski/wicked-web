@@ -568,7 +568,7 @@ test('cross-site navigation opens other sites and keeps the current site in plac
   const html = '<a href="https://wickedlabs.ai/#/crew">crew</a><a href="https://wickedagile.com/#about" target="_blank">About</a><a href="/connections/">Map</a><a href="#top">Top</a>';
   const result = openCrossSiteLinks(html, 'https://wickedagile.com');
   assert.match(result, /href="https:\/\/wickedlabs.ai\/#\/crew" target="_blank" rel="noopener noreferrer"/);
-  assert.match(result, /href="https:\/\/wickedagile.com\/#about">About/);
+  assert.match(result, /href="\/#about">About/);
   assert.ok(result.includes('<a href="/connections/">Map</a><a href="#top">Top</a>'));
   assert.equal(openCrossSiteLinks(result, 'https://wickedagile.com'), result);
 });
