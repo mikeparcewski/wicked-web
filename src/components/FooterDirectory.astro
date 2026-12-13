@@ -15,7 +15,7 @@ import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
     </div>
     <div class="footer-group footer-labs">
       <a class="footer-group-title" href={LAB}>Wicked Labs <span aria-hidden="true">↗</span></a>
-      <p>Agent execution, with controls.</p>
+      <p>Agent execution,<br />with controls.</p>
       <ul class="footer-projects">
         {FOOTER_PROJECTS.map(p => <li style={`--project-color:var(--plane-${p.plane})`}>
           <a href={p.href}><span class="footer-project-name">{p.short}</span>{' '}<span class="footer-project-purpose">({p.purpose})</span>{' '}<span class="footer-project-arrow" aria-hidden="true">→</span></a>
@@ -24,7 +24,7 @@ import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
     </div>
     <div class="footer-group footer-bits">
       <a class="footer-group-title" href={BITS}>Wicked Bits <span aria-hidden="true">↗</span></a>
-      <p>Telling stories a different way.</p>
+      <p>Telling stories<br />a different way.</p>
     </div>
   </nav>
   <a class="footer-promo" href={LATEST_BIT.href}>
