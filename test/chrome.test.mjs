@@ -307,9 +307,13 @@ test('product sites: with neither new prop, the Topbar renders bc5ca29\'s markup
   assert.equal(defaultProductBar, fixture('bc5ca29-topbar-product.astro.txt'));
   assert.match(top, /<!-- TOPBAR -->\n\{here \? \(\n/);
   assert.ok(top.includes(`\n${fixture('bc5ca29-topbar-script.astro.txt')}{here && <script is:inline set:html={FAMILY_JS}></script>}\n`), 'the product script is unchanged and the family script rides only with here');
-  // the footer is the family Footer on every site, the two included (the operator, 2026-11-03): bc5ca29's markup, no variant
-  assert.ok(foot.includes(`<!-- FOOTER -->\n${fixture('bc5ca29-footer.astro.txt')}\n`));
-  assert.doesNotMatch(foot, /variant|byline/);
+  // Without overview, the product footer retains its frozen markup.
+  const defaultFooter = foot.replace(' data-overview={overview || undefined}', '')
+    .replace('      {overview ? <FooterDirectory /> : (\n', '')
+    .replace('      )}\n', '')
+    .replace("{overview ? 'Ideas, words, and working experiments.' : TAGLINE}", '{TAGLINE}');
+  assert.ok(defaultFooter.includes(`<!-- FOOTER -->\n${fixture('bc5ca29-footer.astro.txt')}\n`));
+  assert.match(foot, /overview = false/);
   // and no two-site rule reaches the product markup: every rule after the product CSS is scoped to the two sites' classes
   const css = noComments(styleOf(top));
   const fam = css.slice(css.indexOf('.topbar--family{--topbar-h'));   // the whole two-site block, from its first rule
@@ -547,4 +551,14 @@ test('the footer\'s "wicked good." brand is bigger than a title: --text-brand, 4
   assert.match(foot, /\.footer-title\{[^}]*font-size: var\(--text-brand\);/);
   // the markup is still bc5ca29's (the fixture test above): only the size changed
   assert.ok(read('src/components/Footer.astro').includes('<p class="footer-title">wicked<br><span class="footer-accent">good.</span></p>'));
+});
+
+
+test('the personal footer directory has a purpose and destination for every Labs project', async () => {
+  const { FOOTER_PROJECTS } = await import('../src/data/family.js');
+  assert.deepEqual(FOOTER_PROJECTS.map(p => p.name), ['wicked-studio', 'wicked-crew', 'wicked-garden', 'wicked-estate', 'wicked-core', 'wicked-bus', 'wicked-interactive', 'wicked-installer']);
+  for (const p of FOOTER_PROJECTS) {
+    assert.ok(p.purpose.length > 10 && p.purpose.length <= 55, p.name + ': a brief purpose');
+    assert.ok(p.href.startsWith('https://'), p.name + ': a destination');
+  }
 });

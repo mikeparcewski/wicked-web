@@ -202,3 +202,7 @@ So a shared change isn't "live everywhere" until every consuming site is re-pinn
 ### Personal experiment breadcrumb
 
 Standalone experiment sites can use `<Topbar pkg="wicked-bits" parent="agile" repo="…" />` to render Wicked Agile / wicked-bits. The default `parent="labs"` keeps every existing product breadcrumb unchanged. This option changes only the breadcrumb; the full shared navigation and footer remain unchanged.
+
+### Personal-site footer
+
+`<Footer overview repo="…" />` retains the “wicked good.” brand block and groups the directory around Wicked Agile (all the work), Wicked Labs (each project and its purpose), and Wicked Bits (telling stories a different way), followed by `LATEST_BIT`. `FOOTER_PROJECTS` holds the short project purposes. The default stays the existing product footer; only the three personal-site review branches opt in. On the static Labs site, render this footer from a built personal-site page and sync its markup and shared styles with `scripts/sync-footer.mjs` in that repository.
