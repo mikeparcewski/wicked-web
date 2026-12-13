@@ -64,7 +64,7 @@ const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
   <header class="topbar topbar--family">
     <div class="topbar__inner">
       {here === 'agile' ? (
-        <a href="#top" class="wordmark" aria-label="Wicked Agile, home"><Wordmark /></a>
+        <a href={Astro.url.pathname === '/' ? '#top' : '/'} class="wordmark" aria-label="Wicked Agile, home"><Wordmark /></a>
       ) : (
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol>

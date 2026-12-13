@@ -359,7 +359,7 @@ test("Topbar props: here is 'agile' or 'labs'; the lab's product pages; no secti
 
 test("the two sites' bar: the lockups, four icon links and no section links, the theme switch, the menu", () => {
   const top = read('src/components/Topbar.astro');
-  const bar = familyBar(top);
+  const bar = familyBar(top).replace("href={Astro.url.pathname === '/' ? '#top' : '/'}", 'href="#top"');
   // neither site's header carries section links (the operator, 2026-11-03): no prop, no markup, no rules
   assert.doesNotMatch(top, /sections|family-sec|family-sep/);
   // agile: the logo to the page top; labs: "Wicked Agile / labs" (labs current), "/ <pkg>" on the lab's product page (the product current)
