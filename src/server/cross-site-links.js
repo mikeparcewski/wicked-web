@@ -10,10 +10,11 @@ export function openCrossSiteLinks(html, site) {
     try { url = new URL(href); } catch { return tag; }
     const clean = tag.replace(/\s+target=(["']).*?\1/gi, '');
     // Keep the current site on the current origin, including local review previews.
-    if (url.host === home.host) return clean.replace(/(\shref=)(["']).*?\2/i,
+    if (url.host === home.host) return clean.replace(/\s+aria-description="Opens in a new tab"/gi, '').replace(/(\shref=)(["']).*?\2/i,
       (_match, prefix, quote) => prefix + quote + url.pathname + url.search + url.hash + quote);
     const safe = clean.replace(/\s+rel=(["']).*?\1/gi, '');
-    return safe.slice(0, -1) + ' target="_blank" rel="noopener noreferrer">';
+    const described = /\saria-(?:label|description)=(["'])[^"']*new tab[^"']*\1/i.test(safe);
+    return safe.slice(0, -1) + (described ? '' : ' aria-description="Opens in a new tab"') + ' target="_blank" rel="noopener noreferrer">';
   });
 }
 
