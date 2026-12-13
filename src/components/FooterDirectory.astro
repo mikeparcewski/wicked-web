@@ -1,0 +1,60 @@
+---
+import { BITS, FOOTER_PROJECTS, LAB, LATEST_BIT } from '../data/family.js';
+---
+<div class="footer-directory">
+  <nav class="footer-destinations" aria-label="Explore Mike’s work">
+    <div class="footer-group footer-agile">
+      <a class="footer-group-title" href="https://wickedagile.com/">Wicked Agile <span aria-hidden="true">↗</span></a>
+      <p>All the work.<br />One curious person.</p>
+      <ul class="footer-home-links">
+        <li><a href="https://medium.com/@mike.parcewski">Writing on Medium ↗</a></li>
+        <li><a href="https://wickedagile.com/#experiments">In practice ↗</a></li>
+        <li><a href="https://wickedagile.com/#thinking">How I think ↗</a></li>
+        <li><a href="https://wickedagile.com/#about">About Mike ↗</a></li>
+      </ul>
+    </div>
+    <div class="footer-group footer-labs">
+      <a class="footer-group-title" href={LAB}>Wicked Labs <span aria-hidden="true">↗</span></a>
+      <p>Agent execution, with controls.</p>
+      <ul class="footer-projects">
+        {FOOTER_PROJECTS.map(p => <li style={`--project-color:var(--plane-${p.plane})`}>
+          <a href={p.href}><span class="footer-project-purpose">{p.purpose}</span><span class="footer-project-name">{p.short} <span aria-hidden="true">↗</span></span></a>
+        </li>)}
+      </ul>
+      <a class="footer-all-projects" href={`${LAB}#components`}>All projects ↗</a>
+    </div>
+    <div class="footer-group footer-bits">
+      <a class="footer-group-title" href={BITS}>Wicked Bits <span aria-hidden="true">↗</span></a>
+      <p>Telling stories a different way.</p>
+    </div>
+  </nav>
+  <a class="footer-promo" href={LATEST_BIT.href}>
+    <span class="footer-promo-kicker">Latest on wicked bits</span>
+    <span class="footer-promo-title">{LATEST_BIT.title}</span>
+    <span class="footer-promo-line">{LATEST_BIT.line}</span>
+    <span class="footer-promo-cta">Play it →</span>
+  </a>
+</div>
+<style is:global>
+.footer-directory{min-width:0}
+.footer-destinations{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:48px}
+.footer-group{min-width:0;--group-color:var(--accent-wicked-deep)}
+.footer-labs{--group-color:var(--plane-foundation)}.footer-bits{--group-color:var(--plane-control)}
+.footer .footer-group-title{display:inline-flex;align-items:baseline;gap:8px;font-size:var(--text-lead);font-weight:var(--weight-strong);line-height:1.4;color:var(--group-color);text-decoration:none}
+.footer-group-title>span{font-size:var(--text-caption)}
+.footer-group>p{margin:12px 0 0;font-size:var(--text-body);line-height:1.6;color:var(--muted)}
+.footer-home-links,.footer-projects{list-style:none;margin:24px 0 0;padding:0}
+.footer-home-links{display:grid;gap:12px}
+.footer .footer-home-links a,.footer .footer-all-projects{color:var(--ink);font-size:var(--text-body);text-decoration:none;line-height:1.5}
+.footer-all-projects{display:inline-block;margin-top:24px}
+.footer-projects{display:flex;flex-direction:column;gap:14px}
+.footer-projects a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:baseline;text-decoration:none;font-size:var(--text-body);line-height:1.5}
+.footer-project-name{display:block;color:var(--ink);font-weight:var(--weight-strong)}
+.footer-project-name>span{color:var(--project-color);font-size:var(--text-caption)}
+.footer-project-purpose{display:block;color:var(--project-color);font-size:var(--text-caption);line-height:1.5}
+.footer .footer-projects a:hover .footer-project-name{color:var(--project-color)}
+.footer .footer-home-links a:hover,.footer .footer-all-projects:hover,.footer .footer-group-title:hover{text-decoration:underline;text-underline-offset:4px}
+.footer-directory .footer-promo{margin-top:36px;min-width:0;border-left:2px solid var(--plane-control);contain:none}
+@media(max-width:1100px){.footer-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-labs{grid-row:2;grid-column:1/-1}.footer-bits{grid-column:2;grid-row:1}}
+@media(max-width:760px){.footer-destinations{grid-template-columns:minmax(0,1fr);gap:36px}.footer-labs,.footer-bits{grid-column:auto;grid-row:auto}.footer-projects{max-width:280px}.footer-home-links{display:flex;flex-wrap:wrap;gap:12px 24px}.footer-directory .footer-promo{margin-top:32px}}
+</style>

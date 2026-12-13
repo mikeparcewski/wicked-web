@@ -186,3 +186,8 @@ export const TAGLINE = 'One surface · one control plane · one catalog · one r
 export const BITS = 'https://bits.wickedagile.com/';
 export const LATEST_BIT = { title: 'The Work: the one-shift factory', line: 'Job in. Crew out. A playable scrolling factory.', href: `${BITS}the-work-factory/` };
 
+
+/** The four public Labs surfaces, with their existing role labels, for the personal-site footer. */
+export const FOOTER_PROJECTS = PLANES.flatMap(p => p.products.filter(s => s.hasSite).map(s => ({
+  name: s.name, short: s.short, purpose: p.name, href: href(s.name, true), plane: p.key,
+})));

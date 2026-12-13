@@ -236,7 +236,7 @@ test('the product path: Wicked Agile / labs / <pkg>, three links; phones keep th
   const fam = await import('../src/data/family.js');
   const top = read('src/components/Topbar.astro');
   // with pkg: a Breadcrumb nav of three links, the slashes decorative; without it, today's lockup link alone
-  assert.match(top, /\{pkg \? \(\s*<nav class="crumbs" aria-label="Breadcrumb">\s*<ol>\s*<li><a href="https:\/\/wickedagile\.com\/" class="wordmark" aria-label="Wicked Agile"><Wordmark \/><\/a><\/li>\s*<li><span class="crumb-sep" aria-hidden="true">\/<\/span><a href=\{LAB\} class="crumb">labs<\/a><\/li>\s*<li><span class="crumb-sep" aria-hidden="true">\/<\/span><a href=\{home\} class="crumb" aria-current=\{atHome \? 'page' : undefined\}>\{pkg\}<\/a><\/li>\s*<\/ol>\s*<\/nav>\s*\) : \(\s*<a href="https:\/\/wickedagile\.com" class="wordmark" aria-label="Wicked Agile">\s*<!--[\s\S]*?-->\s*<Wordmark \/>\s*<\/a>\s*\)\}/);
+  assert.match(top, /\{pkg \? \(\s*<nav class="crumbs" aria-label="Breadcrumb">\s*<ol>\s*<li><a href="https:\/\/wickedagile\.com\/" class="wordmark" aria-label="Wicked Agile"><Wordmark \/><\/a><\/li>\s*\{parent === 'labs' && <li><span class=\"crumb-sep\" aria-hidden=\"true\">\/<\/span><a href=\{LAB\} class=\"crumb\">labs<\/a><\/li>\}\s*<li><span class="crumb-sep" aria-hidden="true">\/<\/span><a href=\{home\} class="crumb" aria-current=\{atHome \? 'page' : undefined\}>\{pkg\}<\/a><\/li>\s*<\/ol>\s*<\/nav>\s*\) : \(\s*<a href="https:\/\/wickedagile\.com" class="wordmark" aria-label="Wicked Agile">\s*<!--[\s\S]*?-->\s*<Wordmark \/>\s*<\/a>\s*\)\}/);
   // the product crumb's target and aria-current, run from the frontmatter itself
   const logic = /const site = product\(pkg\);[\s\S]*?const atHome = [^\n]*\n/.exec(top)[0];
   const run = (pkg, url) => [...vm.runInNewContext(`${logic}; [home, atHome]`, { product: fam.product, pkg, URL, Astro: { url: new URL(url) } })];
@@ -303,12 +303,17 @@ test('product sites: with neither new prop, the Topbar renders bc5ca29\'s markup
   const top = read('src/components/Topbar.astro');
   const foot = read('src/components/Footer.astro');
   // the product bar is the else branch of `here`, byte for byte bc5ca29's header; its script is bc5ca29's, emitted for both
-  assert.equal(productBar(top), fixture('bc5ca29-topbar-product.astro.txt'));
+  const defaultProductBar = productBar(top).replace(/\{parent === 'labs' && (<li><span class="crumb-sep"[\s\S]*?<a href=\{LAB\} class="crumb">labs<\/a><\/li>)\}/, '$1');
+  assert.equal(defaultProductBar, fixture('bc5ca29-topbar-product.astro.txt'));
   assert.match(top, /<!-- TOPBAR -->\n\{here \? \(\n/);
   assert.ok(top.includes(`\n${fixture('bc5ca29-topbar-script.astro.txt')}{here && <script is:inline set:html={FAMILY_JS}></script>}\n`), 'the product script is unchanged and the family script rides only with here');
-  // the footer is the family Footer on every site, the two included (the operator, 2026-11-03): bc5ca29's markup, no variant
-  assert.ok(foot.includes(`<!-- FOOTER -->\n${fixture('bc5ca29-footer.astro.txt')}\n`));
-  assert.doesNotMatch(foot, /variant|byline/);
+  // Without overview, the product footer retains its frozen markup.
+  const defaultFooter = foot.replace(' data-overview={overview || undefined}', '')
+    .replace('      {overview ? <FooterDirectory /> : (\n', '')
+    .replace('      )}\n', '')
+    .replace("{overview ? 'Ideas, words, and working experiments.' : TAGLINE}", '{TAGLINE}');
+  assert.ok(defaultFooter.includes(`<!-- FOOTER -->\n${fixture('bc5ca29-footer.astro.txt')}\n`));
+  assert.match(foot, /overview = false/);
   // and no two-site rule reaches the product markup: every rule after the product CSS is scoped to the two sites' classes
   const css = noComments(styleOf(top));
   const fam = css.slice(css.indexOf('.topbar--family{--topbar-h'));   // the whole two-site block, from its first rule
@@ -341,6 +346,8 @@ test("Topbar props: here is 'agile' or 'labs'; the lab's product pages; no secti
   const fam = await import('../src/data/family.js');
   assert.equal(topbarProps(fam, {}), '', 'a product site or the apex: no two-site bar');
   assert.equal(topbarProps(fam, { pkg: 'wicked-crew' }), '');
+  assert.equal(topbarProps(fam, { pkg: 'wicked-bits', parent: 'agile' }), '');
+  assert.match(topbarProps(fam, { pkg: 'wicked-bits', parent: 'unknown' }), /^throws: Topbar: parent must/);
   assert.equal(topbarProps(fam, { here: 'agile' }), '');
   assert.equal(topbarProps(fam, { here: 'labs' }), '');
   assert.match(topbarProps(fam, { here: 'home' }), /^throws: Topbar: here is 'agile' or 'labs'/);
@@ -352,7 +359,7 @@ test("Topbar props: here is 'agile' or 'labs'; the lab's product pages; no secti
 
 test("the two sites' bar: the lockups, four icon links and no section links, the theme switch, the menu", () => {
   const top = read('src/components/Topbar.astro');
-  const bar = familyBar(top);
+  const bar = familyBar(top).replace("href={Astro.url.pathname === '/' ? '#top' : '/'}", 'href="#top"');
   // neither site's header carries section links (the operator, 2026-11-03): no prop, no markup, no rules
   assert.doesNotMatch(top, /sections|family-sec|family-sep/);
   // agile: the logo to the page top; labs: "Wicked Agile / labs" (labs current), "/ <pkg>" on the lab's product page (the product current)
@@ -544,4 +551,25 @@ test('the footer\'s "wicked good." brand is bigger than a title: --text-brand, 4
   assert.match(foot, /\.footer-title\{[^}]*font-size: var\(--text-brand\);/);
   // the markup is still bc5ca29's (the fixture test above): only the size changed
   assert.ok(read('src/components/Footer.astro').includes('<p class="footer-title">wicked<br><span class="footer-accent">good.</span></p>'));
+});
+
+
+test('the personal footer directory has a purpose and destination for every Labs project', async () => {
+  const { FOOTER_PROJECTS } = await import('../src/data/family.js');
+  assert.deepEqual(FOOTER_PROJECTS.map(p => p.name), ['wicked-studio', 'wicked-crew', 'wicked-garden', 'wicked-estate']);
+  for (const p of FOOTER_PROJECTS) {
+    assert.ok(['Experience', 'Control', 'Capability', 'Foundation'].includes(p.purpose), p.name + ': its existing role label');
+    assert.ok(p.href.startsWith('https://'), p.name + ': a destination');
+  }
+});
+
+test('cross-site navigation opens other sites and keeps the current site in place', async () => {
+  const { openCrossSiteLinks } = await import('../src/server/cross-site-links.js');
+  const html = '<a href="https://wickedlabs.ai/#/crew">crew</a><a href="https://wickedagile.com/#about" target="_blank">About</a><a href="/connections/">Map</a><a href="#top">Top</a>';
+  const result = openCrossSiteLinks(html, 'https://wickedagile.com');
+  assert.match(result, /href="https:\/\/wickedlabs.ai\/#\/crew" aria-description="Opens in a new tab" target="_blank" rel="noopener noreferrer"/);
+  assert.match(result, /href="\/#about">About/);
+  assert.ok(result.includes('<a href="/connections/">Map</a><a href="#top">Top</a>'));
+  assert.equal(openCrossSiteLinks(result, 'https://wickedagile.com'), result);
+  assert.ok(!openCrossSiteLinks('<a href="https://wickedlabs.ai/" aria-description="Opens in a new tab" target="_blank">Labs</a>', 'https://wickedlabs.ai').includes('new tab'));
 });

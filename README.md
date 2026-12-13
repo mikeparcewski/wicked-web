@@ -198,3 +198,13 @@ So a shared change isn't "live everywhere" until every consuming site is re-pinn
   ```astro
   const favicon = `${import.meta.env.BASE_URL}/favicon.svg`.replace(/\/{2,}/g, "/");
   ```
+
+### Personal experiment breadcrumb
+
+Standalone experiment sites can use `<Topbar pkg="wicked-bits" parent="agile" repo="…" />` to render Wicked Agile / wicked-bits. The default `parent="labs"` keeps every existing product breadcrumb unchanged. This option changes only the breadcrumb; the full shared navigation and footer remain unchanged.
+
+### Personal-site footer
+
+`<Footer overview repo="…" />` retains the “wicked good.” brand block and groups the directory around Wicked Agile (all the work), Wicked Labs (a single column of four primary projects and their role labels, with an All projects link), and Wicked Bits (telling stories a different way), followed by `LATEST_BIT`. `FOOTER_PROJECTS` derives the project links and role labels from the family manifest. The default stays the existing product footer; only the three personal-site review branches opt in. On the static Labs site, render this footer from a built personal-site page and sync its markup and shared styles with `scripts/sync-footer.mjs` in that repository.
+
+The personal sites opt into cross-site new-window behavior in Astro middleware with `defineMiddleware(crossSiteLinks('https://your-site.example'))`, importing `crossSiteLinks` from `wicked-web/server/cross-site-links.js`. It runs on rendered HTML in development and during static builds. Links to the current host stay in place; links to other HTTP(S) hosts receive `target="_blank"` and `rel="noopener noreferrer"`. Static consumers can call `openCrossSiteLinks(html, site)` from the same module.

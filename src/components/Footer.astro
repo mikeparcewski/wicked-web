@@ -5,6 +5,7 @@
  * works on sites that don't define a global .wrap.
  *
  * Props (per-site):
+ *   overview — true groups Mike’s personal sites, Labs projects and Bits; false keeps the product footer.
  *   repo — GitHub URL the footer's "GitHub ↗" chiclet points at (this page's repo).
  *
  * The brand block opens with the Wordmark lockup (the same one as the Topbar).
@@ -13,14 +14,16 @@
  */
 import { BITS, GH, LATEST_BIT, PLANES, TAGLINE } from '../data/family.js';
 import Wordmark from './Wordmark.astro';
+import FooterDirectory from './FooterDirectory.astro';
 
 const {
   repo = GH,
+  overview = false,
 } = Astro.props;
 ---
 
 <!-- FOOTER -->
-<footer class="footer">
+<footer class="footer" data-overview={overview || undefined}>
   <div class="wrap">
     <div class="footer-main">
       <div class="footer-brand-block">
@@ -32,6 +35,7 @@ const {
           <a href="https://medium.com/@mike.parcewski" target="_blank" rel="noopener">Medium ↗</a>
         </div>
       </div>
+      {overview ? <FooterDirectory /> : (
       <div class="footer-cols">
         {PLANES.map((p) => (
           <div style={`--plane:var(--plane-${p.key})`}>
@@ -56,9 +60,10 @@ const {
           <span class="footer-promo-cta">Play it →</span>
         </a>
       </div>
+      )}
     </div>
     <div class="footer-strip">
-      <span>{TAGLINE}</span>
+      <span>{overview ? 'Ideas, words, and working experiments.' : TAGLINE}</span>
       <span>Made by Mike</span>
     </div>
   </div>
@@ -132,4 +137,8 @@ const {
   .footer-promo{min-width:0;grid-template-columns:minmax(0,1fr)}
   .footer-promo-cta{grid-column:1;grid-row:auto;margin-top:8px}
 }
+/* Personal-site directory: the brand stays left, with generous space before the links. */
+.footer[data-overview] .footer-main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:64px 160px}
+@media(max-width:1100px){.footer[data-overview] .footer-main{grid-template-columns:220px minmax(0,1fr);gap:80px}}
+@media(max-width:760px){.footer[data-overview] .footer-main{grid-template-columns:minmax(0,1fr);gap:80px}.footer[data-overview] .footer-brand-block{max-width:none}}
 </style>

@@ -9,6 +9,8 @@
  *          product path "Wicked Agile / labs / <pkg>", three links: wickedagile.com, the lab
  *          (LAB) and this product's site (its family manifest href; '/' when the manifest lists
  *          no site for it). Omit it on the umbrella site, which keeps the lockup alone.
+ *   parent — 'labs' (default) keeps the product path; 'agile' links a personal experiment
+ *            directly to Wicked Agile. Used on standalone pkg pages; it changes no nav links or footer.
  *   repo — GitHub URL the header's GitHub icon points at (this page's repo).
  *
  *   here — the two sites (DES-SITES-V2 §3.4): 'agile' (wickedagile.com: the Wicked Agile logo, linking to
@@ -29,9 +31,11 @@ const {
   pkg = '',
   repo = GH,
   here = '',
+  parent = 'labs',
 } = Astro.props;
 
 /* The two sites' props fail the build when they are wrong, rather than drawing a half-right header. */
+if (!['agile', 'labs'].includes(parent)) throw new Error(`Topbar: parent must be agile or labs`);
 if (!['', 'agile', 'labs'].includes(here)) throw new Error(`Topbar: here is 'agile' or 'labs', not ${JSON.stringify(here)}`);
 if (here === 'agile' && pkg) throw new Error("Topbar: here='agile' has no product path; pkg goes with here='labs' or alone");
 /* the lab's page for a product (here='labs' with pkg): studio, crew, garden and estate have one */
@@ -60,7 +64,7 @@ const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
   <header class="topbar topbar--family">
     <div class="topbar__inner">
       {here === 'agile' ? (
-        <a href="#top" class="wordmark" aria-label="Wicked Agile, home"><Wordmark /></a>
+        <a href={Astro.url.pathname === '/' ? '#top' : '/'} class="wordmark" aria-label="Wicked Agile, home"><Wordmark /></a>
       ) : (
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol>
@@ -108,7 +112,7 @@ const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
           <li><a href="https://wickedagile.com/" class="wordmark" aria-label="Wicked Agile"><Wordmark /></a></li>
-          <li><span class="crumb-sep" aria-hidden="true">/</span><a href={LAB} class="crumb">labs</a></li>
+          {parent === 'labs' && <li><span class="crumb-sep" aria-hidden="true">/</span><a href={LAB} class="crumb">labs</a></li>}
           <li><span class="crumb-sep" aria-hidden="true">/</span><a href={home} class="crumb" aria-current={atHome ? 'page' : undefined}>{pkg}</a></li>
         </ol>
       </nav>
