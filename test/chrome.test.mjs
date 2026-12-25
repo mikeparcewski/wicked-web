@@ -575,3 +575,30 @@ test('cross-site navigation opens other sites and keeps the current site in plac
   assert.equal(openCrossSiteLinks(result, 'https://wickedagile.com'), result);
   assert.ok(!openCrossSiteLinks('<a href="https://wickedlabs.ai/" aria-description="Opens in a new tab" target="_blank">Labs</a>', 'https://wickedlabs.ai').includes('new tab'));
 });
+
+/** Load scroll-wheel.js on a stub page of [start, end] sections; returns the landing point of each notch. */
+function wheelStops(sections, { from = 0, dir = 1, notches, vh = 700, margin = 0 }) {
+  let y = from, clock = 1000, onWheel;
+  const els = sections.map(([start, end]) => ({ getBoundingClientRect: () => ({ top: start - y, bottom: end - y }) }));
+  const window = {
+    get scrollY() { return y; }, innerHeight: vh,
+    scrollTo: ({ top }) => { y = Math.max(0, Math.min(top, sections.at(-1)[1] - vh)); },
+    setTimeout: (fn) => fn(), addEventListener: (type, fn) => { onWheel = fn; },
+  };
+  vm.runInNewContext(read('src/scripts/scroll-wheel.js'), {
+    window, getComputedStyle: () => ({ scrollMarginTop: `${margin}px` }), Date: { now: () => (clock += 1000) },
+    document: { querySelectorAll: () => els, body: { scrollHeight: sections.at(-1)[1] } },
+  });
+  return Array.from({ length: notches }, () => { onWheel({ deltaMode: 0, deltaX: 0, deltaY: dir * 100, preventDefault() {} }); return y; });
+}
+
+test('wicked-web#48: the wheel reads a section taller than the screen to its end, both ways', () => {
+  const page = [[0, 700], [700, 2300], [2300, 3000]];
+  assert.deepEqual(wheelStops(page, { notches: 4 }), [700, 1295, 1600, 2300], 'down: its top, a screen on, its end, the next section');
+  assert.deepEqual(wheelStops(page, { notches: 4, from: 2300, dir: -1 }), [1600, 1005, 700, 0], 'up: its end first, its top last');
+  // sections that fit still take one notch each, with or without a scroll margin for the topbar
+  assert.deepEqual(wheelStops([[0, 700], [700, 1400], [1400, 2100]], { notches: 2 }), [700, 1400]);
+  assert.deepEqual(wheelStops([[64, 700], [700, 1336], [1336, 1972]], { notches: 2, margin: 64 }), [636, 1272]);
+  // a pinned track: its steps are the stops, and the track around them adds none
+  assert.deepEqual(wheelStops([[0, 700], [700, 2800], [700, 1400], [1400, 2100], [2100, 2800], [2800, 3500]], { notches: 4 }), [700, 1400, 2100, 2800]);
+});
