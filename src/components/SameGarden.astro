@@ -282,6 +282,12 @@ const PLANES = FAMILY_PLANES.map((p) => ({
   .same-garden .sg-contract{ padding-left:26px; }
 }
 
+/* phones and small tablets: the links are 44 px tap targets (wicked-web#56); the foot gives up its padding */
+@media(max-width:768px){
+  .same-garden .sg-visit, .same-garden .sg-repo{ min-width:44px; min-height:44px; justify-content:center; }
+  .same-garden .sg-card-foot{ min-height:44px; padding-top:0; padding-bottom:0; }
+}
+
 /* ── reduced motion: keep every state, drop the animation ───────────────── */
 @media (prefers-reduced-motion:reduce){
   .same-garden .sg-plane,

@@ -122,6 +122,14 @@ const {
      whole cluster — reset it so the links align left under the brand */
   .footer-cols{grid-template-columns:repeat(2,1fr);margin-left:0}
 }
+/* phones and small tablets: every link is a 44 px tap target (wicked-web#56); the links' own height
+   replaces the gap between them */
+@media(max-width:768px){
+  .footer-wordmark{display:inline-flex;align-items:center;min-height:44px}
+  .footer-cta a{display:inline-flex;align-items:center;min-height:44px}
+  .footer-links{gap:0}
+  .footer-links a{min-width:44px;min-height:44px;align-items:center}
+}
 /* PHONES: brand block on top, every product link as ONE flat vertical list
    beneath it — no grid, no columns. Each role label is folded in as a
    small left-hand tag on its product row; crew keeps its featured accent. */
@@ -129,12 +137,12 @@ const {
   .footer-main{gap:32px;padding:40px 0 28px}
   .footer-brand-block{max-width:none}
   /* margin-left:0 already inherited from the ≤960px block above */
-  .footer-cols{display:flex;flex-direction:column;gap:14px;width:100%;padding-top:0}
+  .footer-cols{display:flex;flex-direction:column;gap:0;width:100%;padding-top:0}
   .footer-cols>div{display:flex;align-items:baseline;gap:16px}
   .footer .footer-col-head{margin-bottom:0;flex:0 0 6.5rem;font-size: var(--text-caption);line-height:1.35}
-  .footer-links{flex:1;gap:8px}
+  .footer-links{flex:1}
   /* the promo card stacks: its "Play it →" drops under the line */
-  .footer-promo{min-width:0;grid-template-columns:minmax(0,1fr)}
+  .footer-promo{margin-top:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
   .footer-promo-cta{grid-column:1;grid-row:auto;margin-top:8px}
 }
 /* Personal-site directory: the brand stays left, with generous space before the links. */

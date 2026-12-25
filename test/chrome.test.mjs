@@ -329,7 +329,7 @@ test('product sites: with neither new prop, the Topbar renders bc5ca29\'s markup
 
 test('wicked-web#58: on phones the product path is 44 px tall, the mark-only lockup 24 px wide, the menu glyphs inline', () => {
   const css = noComments(styleOf(read('src/components/Topbar.astro')));
-  assert.match(css, /@media\(max-width:640px\)\{\.crumbs \.wordmark\{min-height:44px\}\.crumb\{line-height:44px\}\}/, 'line-height, not flex, so the name keeps its ellipsis');
+  assert.match(css, /@media\(max-width:768px\)\{\.topbar \.wordmark\{min-height:44px\}\.crumb\{line-height:44px\}/, 'line-height, not flex, so the name keeps its ellipsis');
   assert.match(css, /@media\(max-width:560px\)\{\.crumbs \.wordmark\{width:24px;overflow:hidden\}\}/);
   assert.match(css, /\.mm-glyph\{display:inline-block;/, 'inline even under a reset that makes every svg a block (Tailwind preflight)');
   // the two sites: the lockup and the path's links 44 px tall up to 760 px, the menu glyphs inline
@@ -614,4 +614,14 @@ test('wicked-web#55: no hover or focus state is clipped or spills; crew claims o
   assert.match(lit, /box-shadow:0 0 0 1px [^;]*transparent\);/, 'a lit plane keeps the ring');
   assert.doesNotMatch(lit, /56px/, 'and casts no glow');
   assert.doesNotMatch(read('src/data/family.js'), /checks every step/);
+});
+
+test('wicked-web#56: up to 768 px every link and button of the chrome is a 44 px tap target', () => {
+  /** the bodies of a component's phone-and-tablet blocks */
+  const small = (f) => [...noComments(styleOf(read(`src/components/${f}`))).matchAll(/@media\(max-width:768px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => m[1]).join('');
+  assert.match(small('Topbar.astro'), /\.topbar \.icon-btn\{width:44px;height:44px\}/);
+  assert.match(small('SameGarden.astro'), /\.sg-visit, \.same-garden \.sg-repo\{ min-width:44px; min-height:44px;/);
+  const foot = small('Footer.astro');
+  for (const sel of ['\\.footer-wordmark', '\\.footer-cta a', '\\.footer-links a']) assert.match(foot, new RegExp(`${sel}\\{[^}]*min-height:44px`), sel);
+  assert.match(small('FooterDirectory.astro'), /\.footer-group-title,\.footer-home-links a,\.footer-projects a\{min-height:44px;/);
 });

@@ -181,10 +181,13 @@ const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
    starts at 166: 19.2 and 25.7 px at the header's 15.5 px cap), a 24 px wide target. The link and
    its name stay. */
 @media(max-width:560px){.crumbs .wordmark{width:24px;overflow:hidden}}
-/* phones: the path's links are 44 px tall tap targets (wicked-web#58). line-height, not flex, so the
+/* phones and small tablets: the header's links and buttons are 44 px tall tap targets (wicked-web#58, #56).
+   line-height, not flex, so the
    product name keeps its ellipsis. */
-@media(max-width:640px){.crumbs .wordmark{min-height:44px}.crumb{line-height:44px}}
+@media(max-width:768px){.topbar .wordmark{min-height:44px}.crumb{line-height:44px}.topbar .icon-btn{width:44px;height:44px}}
 .nav{display:flex;align-items:center;gap:12px}
+/* the 44 px buttons sit closer, or they would cut the product name at 641 px */
+@media(max-width:768px){.nav{gap:6px}}
 [data-tip]{position:relative}
 /* the tooltip opens below its button: the bar is at the top of the window, so above it there is no room */
 [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--surface-overlay);color:var(--ink);font-family: var(--font-sans);font-size: var(--text-caption);white-space:nowrap;padding:4px 9px;border-radius:5px;border:1px solid var(--hairline-strong);pointer-events:none;opacity:0;transition:opacity .18s;z-index:300}
