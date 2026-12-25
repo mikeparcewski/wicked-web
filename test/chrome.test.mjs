@@ -625,3 +625,12 @@ test('wicked-web#56: up to 768 px every link and button of the chrome is a 44 px
   for (const sel of ['\\.footer-wordmark', '\\.footer-cta a', '\\.footer-links a']) assert.match(foot, new RegExp(`${sel}\\{[^}]*min-height:44px`), sel);
   assert.match(small('FooterDirectory.astro'), /\.footer-group-title,\.footer-home-links a,\.footer-projects a\{min-height:44px;/);
 });
+
+test('wicked-web#53: a narrow, short window sets the band heading on one line and drops the seam labels', () => {
+  const css = noComments(styleOf(read('src/components/SameGarden.astro')));
+  const block = /@media \(min-width: 861px\) and \(max-width: 909px\) and \(max-height: 720px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1];
+  assert.ok(block, 'the tighter step');
+  assert.match(block, /\.sg-h2 br\{ display:none; \}/);
+  assert.match(block, /\.sg-contract::before, \.same-garden \.sg-contract-label\{ display:none; \}/);
+  assert.match(read('src/components/SameGarden.astro'), /control plane\. <br>One catalog/, 'a space stays when the break goes');
+});
