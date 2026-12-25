@@ -26,7 +26,7 @@
  *
  * INTERACTION MODEL (CSS-only — no JS, so it degrades and travels well):
  *   - hover OR keyboard-focus into a plane → the plane lights in its hue
- *     (border, glow, role caption) and BOTH adjacent contract seams light up,
+ *     (border, ring, role caption) and BOTH adjacent contract seams light up,
  *     showing what flows in and out of that plane.
  *   - sibling planes dim slightly while one is lit (`:has()`; without support
  *     the lit plane still lights — dimming is a progressive garnish).
@@ -146,7 +146,7 @@ const PLANES = FAMILY_PLANES.map((p) => ({
   border-color:color-mix(in oklab, var(--plane) 60%, var(--hairline-strong));
   border-left-color:var(--plane);
   background:color-mix(in oklab, var(--surface) 82%, transparent);
-  box-shadow:0 0 0 1px color-mix(in oklab, var(--plane) 26%, transparent), 0 24px 56px -30px var(--plane);
+  box-shadow:0 0 0 1px color-mix(in oklab, var(--plane) 26%, transparent);
 }
 /* sibling planes recede while one is lit (progressive — needs :has) */
 .same-garden .sg-map:has(.sg-plane:hover) .sg-plane:not(:hover):not(:focus-within),
@@ -168,12 +168,11 @@ const PLANES = FAMILY_PLANES.map((p) => ({
   position:relative; display:flex; flex-direction:column; overflow:hidden; isolation:isolate;
   border:1px solid var(--hairline-strong); border-radius:11px;
   background:color-mix(in oklab, var(--canvas) 42%, transparent);
-  transition:border-color .28s var(--ease), transform .28s var(--ease);
+  transition:border-color .28s var(--ease);
 }
 .same-garden .sg-card:hover,
-.same-garden .sg-card:focus-within{ border-color:color-mix(in oklab, var(--plane) 52%, var(--hairline-strong)); transform:translateY(-3px); }
+.same-garden .sg-card:focus-within{ border-color:color-mix(in oklab, var(--plane) 52%, var(--hairline-strong)); }
 .same-garden .sg-card--here{ border-style:dashed; }
-.same-garden .sg-card--here:hover{ transform:none; }
 .same-garden .sg-card-glow{ position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .28s var(--ease);
   background:radial-gradient(ellipse 66% 82% at 100% 0%, color-mix(in oklab, var(--plane) 15%, transparent), transparent 62%); }
 .same-garden .sg-card:hover .sg-card-glow,
@@ -205,12 +204,12 @@ const PLANES = FAMILY_PLANES.map((p) => ({
    at 1440x760 that is 696px of usable height against a 700px band. With Wicked Sans A (the Inter cut,
    2026-11-02, wider than v2) the full band measures 779px at an 801px window and 795px at 900px (its head
    margin follows vh), so it first fits under the bar at about 856px: the cut-off is 860px, not the viewport
-   height the band nominally fits. Below 1024px of layout more blurbs wrap (844px at 861x861, 850px at
-   861x900), so there the cut-off is 920px (to a 1043px window: 20px for a classic scrollbar gutter). Rather than let it overflow, drop the two supplementary layers and
+   height the band nominally fits. Below 1024px of layout more blurbs wrap (859px at
+   861x921), so there the cut-off is 930px (to a 1043px window: 20px for a classic scrollbar gutter). Rather than let it overflow, drop the two supplementary layers and
    tighten the rest -- the sub paragraph (the seams below already state the contracts) and the
    per-plane `owns` line. The product name, role, blurb and links all stay, so nothing that
    identifies or links a product is lost; only the commentary is. */
-@media (max-height: 860px), (max-width: 1043px) and (max-height: 920px) {
+@media (max-height: 860px), (max-width: 1043px) and (max-height: 930px) {
   /* vertical room is the constraint here: the family copy (data/family.js) grows, and the band must still fit
      a 1280x660 window under the 64px topbar (garden's band-fits e2e). Linux and Windows set text a little wider
      than macOS, so one more blurb can wrap there (CI's Linux runner: 599px where macOS draws 582): the compact
@@ -291,7 +290,5 @@ const PLANES = FAMILY_PLANES.map((p) => ({
   .same-garden .sg-visit, .same-garden .sg-arrow, .same-garden .sg-repo,
   .same-garden .sg-plane-node,
   .same-garden .sg-contract-line, .same-garden .sg-contract-label{ transition:none!important; }
-  .same-garden .sg-card:hover,
-  .same-garden .sg-card:focus-within{ transform:none; }
 }
 </style>

@@ -602,3 +602,16 @@ test('wicked-web#48: the wheel reads a section taller than the screen to its end
   // a pinned track: its steps are the stops, and the track around them adds none
   assert.deepEqual(wheelStops([[0, 700], [700, 2800], [700, 1400], [1400, 2100], [2100, 2800], [2800, 3500]], { notches: 4 }), [700, 1400, 2100, 2800]);
 });
+
+test('wicked-web#55: no hover or focus state is clipped or spills; crew claims only what a gate checked', () => {
+  const top = noComments(styleOf(read('src/components/Topbar.astro')));
+  assert.match(top, /\[data-tip\]::after\{[^}]*top:calc\(100% \+ 8px\)/, 'tooltips open below the bar');
+  assert.doesNotMatch(top, /\[data-tip\]::after\{[^}]*bottom:/);
+  assert.match(top, /#themeBtn\[data-tip\]::after\{left:auto;right:0;transform:none\}/, 'the last one is right-aligned');
+  const garden = noComments(styleOf(read('src/components/SameGarden.astro')));
+  assert.doesNotMatch(garden, /translateY/, 'a card does not lift into its plane\'s border');
+  const lit = /\.sg-plane:focus-within\{([^}]*)\}/.exec(garden)[1];
+  assert.match(lit, /box-shadow:0 0 0 1px [^;]*transparent\);/, 'a lit plane keeps the ring');
+  assert.doesNotMatch(lit, /56px/, 'and casts no glow');
+  assert.doesNotMatch(read('src/data/family.js'), /checks every step/);
+});
