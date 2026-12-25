@@ -608,6 +608,8 @@ test('wicked-web#55: no hover or focus state is clipped or spills; crew claims o
   assert.match(top, /\[data-tip\]::after\{[^}]*top:calc\(100% \+ 8px\)/, 'tooltips open below the bar');
   assert.doesNotMatch(top, /\[data-tip\]::after\{[^}]*bottom:/);
   assert.match(top, /#themeBtn\[data-tip\]::after\{left:auto;right:0;transform:none\}/, 'the last one is right-aligned');
+  assert.match(top, /@media\(hover:hover\)\{\[data-tip\]:hover::after,\[data-tip\]:focus-visible::after\{opacity:1\}\}/, 'shown on hover and keyboard focus, never after a tap');
+  assert.equal([...top.matchAll(/\[data-tip\]:hover/g)].length, 1, 'and nowhere else');
   const garden = noComments(styleOf(read('src/components/SameGarden.astro')));
   assert.doesNotMatch(garden, /translateY/, 'a card does not lift into its plane\'s border');
   const lit = /\.sg-plane:focus-within\{([^}]*)\}/.exec(garden)[1];

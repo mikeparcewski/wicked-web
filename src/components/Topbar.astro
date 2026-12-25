@@ -191,7 +191,8 @@ const atHome = new URL(home, Astro.url).pathname === Astro.url.pathname;
 [data-tip]{position:relative}
 /* the tooltip opens below its button: the bar is at the top of the window, so above it there is no room */
 [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--surface-overlay);color:var(--ink);font-family: var(--font-sans);font-size: var(--text-caption);white-space:nowrap;padding:4px 9px;border-radius:5px;border:1px solid var(--hairline-strong);pointer-events:none;opacity:0;transition:opacity .18s;z-index:300}
-[data-tip]:hover::after{opacity:1}
+/* only where a pointer can hover: a tap would leave the tooltip over the page */
+@media(hover:hover){[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1}}
 /* the last one ends with its button, so it stays inside the page's gutter */
 #themeBtn[data-tip]::after{left:auto;right:0;transform:none}
 .icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;border:1px solid var(--hairline-strong);color:var(--ink);background:transparent;cursor:pointer;text-decoration:none;transition:border-color .25s var(--ease),color .25s var(--ease),background .25s var(--ease);padding:0;font-size:inherit;text-transform:none;flex-shrink:0}
