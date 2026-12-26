@@ -329,7 +329,7 @@ test('product sites: with neither new prop, the Topbar renders bc5ca29\'s markup
 
 test('wicked-web#58: on phones the product path is 44 px tall, the mark-only lockup 24 px wide, the menu glyphs inline', () => {
   const css = noComments(styleOf(read('src/components/Topbar.astro')));
-  assert.match(css, /@media\(max-width:640px\)\{\.crumbs \.wordmark\{min-height:44px\}\.crumb\{line-height:44px\}\}/, 'line-height, not flex, so the name keeps its ellipsis');
+  assert.match(css, /@media\(max-width:768px\)\{\.topbar \.wordmark\{min-height:44px\}\.crumb\{line-height:44px\}/, 'line-height, not flex, so the name keeps its ellipsis');
   assert.match(css, /@media\(max-width:560px\)\{\.crumbs \.wordmark\{width:24px;overflow:hidden\}\}/);
   assert.match(css, /\.mm-glyph\{display:inline-block;/, 'inline even under a reset that makes every svg a block (Tailwind preflight)');
   // the two sites: the lockup and the path's links 44 px tall up to 760 px, the menu glyphs inline
@@ -574,4 +574,65 @@ test('cross-site navigation opens other sites and keeps the current site in plac
   assert.ok(result.includes('<a href="/connections/">Map</a><a href="#top">Top</a>'));
   assert.equal(openCrossSiteLinks(result, 'https://wickedagile.com'), result);
   assert.ok(!openCrossSiteLinks('<a href="https://wickedlabs.ai/" aria-description="Opens in a new tab" target="_blank">Labs</a>', 'https://wickedlabs.ai').includes('new tab'));
+});
+
+/** Load scroll-wheel.js on a stub page of [start, end] sections; returns the landing point of each notch. */
+function wheelStops(sections, { from = 0, dir = 1, notches, vh = 700, margin = 0 }) {
+  let y = from, clock = 1000, onWheel;
+  const els = sections.map(([start, end]) => ({ getBoundingClientRect: () => ({ top: start - y, bottom: end - y }) }));
+  const window = {
+    get scrollY() { return y; }, innerHeight: vh,
+    scrollTo: ({ top }) => { y = Math.max(0, Math.min(top, sections.at(-1)[1] - vh)); },
+    setTimeout: (fn) => fn(), addEventListener: (type, fn) => { onWheel = fn; },
+  };
+  vm.runInNewContext(read('src/scripts/scroll-wheel.js'), {
+    window, getComputedStyle: () => ({ scrollMarginTop: `${margin}px` }), Date: { now: () => (clock += 1000) },
+    document: { querySelectorAll: () => els, body: { scrollHeight: sections.at(-1)[1] } },
+  });
+  return Array.from({ length: notches }, () => { onWheel({ deltaMode: 0, deltaX: 0, deltaY: dir * 100, preventDefault() {} }); return y; });
+}
+
+test('wicked-web#48: the wheel reads a section taller than the screen to its end, both ways', () => {
+  const page = [[0, 700], [700, 2300], [2300, 3000]];
+  assert.deepEqual(wheelStops(page, { notches: 4 }), [700, 1295, 1600, 2300], 'down: its top, a screen on, its end, the next section');
+  assert.deepEqual(wheelStops(page, { notches: 4, from: 2300, dir: -1 }), [1600, 1005, 700, 0], 'up: its end first, its top last');
+  // sections that fit still take one notch each, with or without a scroll margin for the topbar
+  assert.deepEqual(wheelStops([[0, 700], [700, 1400], [1400, 2100]], { notches: 2 }), [700, 1400]);
+  assert.deepEqual(wheelStops([[64, 700], [700, 1336], [1336, 1972]], { notches: 2, margin: 64 }), [636, 1272]);
+  // a pinned track: its steps are the stops, and the track around them adds none
+  assert.deepEqual(wheelStops([[0, 700], [700, 2800], [700, 1400], [1400, 2100], [2100, 2800], [2800, 3500]], { notches: 4 }), [700, 1400, 2100, 2800]);
+});
+
+test('wicked-web#55: no hover or focus state is clipped or spills; crew claims only what a gate checked', () => {
+  const top = noComments(styleOf(read('src/components/Topbar.astro')));
+  assert.match(top, /\[data-tip\]::after\{[^}]*top:calc\(100% \+ 8px\)/, 'tooltips open below the bar');
+  assert.doesNotMatch(top, /\[data-tip\]::after\{[^}]*bottom:/);
+  assert.match(top, /#themeBtn\[data-tip\]::after\{left:auto;right:0;transform:none\}/, 'the last one is right-aligned');
+  assert.match(top, /@media\(hover:hover\)\{\[data-tip\]:hover::after,\[data-tip\]:focus-visible::after\{opacity:1\}\}/, 'shown on hover and keyboard focus, never after a tap');
+  assert.equal([...top.matchAll(/\[data-tip\]:hover/g)].length, 1, 'and nowhere else');
+  const garden = noComments(styleOf(read('src/components/SameGarden.astro')));
+  assert.doesNotMatch(garden, /translateY/, 'a card does not lift into its plane\'s border');
+  const lit = /\.sg-plane:focus-within\{([^}]*)\}/.exec(garden)[1];
+  assert.match(lit, /box-shadow:0 0 0 1px [^;]*transparent\);/, 'a lit plane keeps the ring');
+  assert.doesNotMatch(lit, /56px/, 'and casts no glow');
+  assert.doesNotMatch(read('src/data/family.js'), /checks every step/);
+});
+
+test('wicked-web#56: up to 768 px every link and button of the chrome is a 44 px tap target', () => {
+  /** the bodies of a component's phone-and-tablet blocks */
+  const small = (f) => [...noComments(styleOf(read(`src/components/${f}`))).matchAll(/@media\(max-width:768px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => m[1]).join('');
+  assert.match(small('Topbar.astro'), /\.topbar \.icon-btn\{width:44px;height:44px\}/);
+  assert.match(small('SameGarden.astro'), /\.sg-visit, \.same-garden \.sg-repo\{ min-width:44px; min-height:44px;/);
+  const foot = small('Footer.astro');
+  for (const sel of ['\\.footer-wordmark', '\\.footer-cta a', '\\.footer-links a']) assert.match(foot, new RegExp(`${sel}\\{[^}]*min-height:44px`), sel);
+  assert.match(small('FooterDirectory.astro'), /\.footer-group-title,\.footer-home-links a,\.footer-projects a\{min-height:44px;/);
+});
+
+test('wicked-web#53: a narrow, short window sets the band heading on one line and drops the seam labels', () => {
+  const css = noComments(styleOf(read('src/components/SameGarden.astro')));
+  const block = /@media \(min-width: 861px\) and \(max-width: 909px\) and \(max-height: 720px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(css)?.[1];
+  assert.ok(block, 'the tighter step');
+  assert.match(block, /\.sg-h2 br\{ display:none; \}/);
+  assert.match(block, /\.sg-contract::before, \.same-garden \.sg-contract-label\{ display:none; \}/);
+  assert.match(read('src/components/SameGarden.astro'), /control plane\. <br>One catalog/, 'a space stays when the break goes');
 });

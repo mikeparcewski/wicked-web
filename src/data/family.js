@@ -95,7 +95,7 @@ export const PLANES = [
     color: '#d2a8ff', tint: '#e2c5ff',          // mirrors --plane-control
     role: 'Intent in, gated work out',
     note: 'checked jobs',
-    owns: 'Runs the jobs, checks every step, keeps the evidence: your coding agents as sandboxed workers.',
+    owns: 'Runs the jobs, says what each gate checked, keeps the evidence: your coding agents as sandboxed workers.',
     contract: 'calls skills from sandboxed agents — a failed check sends the work back, waits for you or stops the job; every verdict lands in the record',
     seam: 'calls skills from sandboxed agents — a failed check sends the work back, waits for you or stops the job',
     products: [
